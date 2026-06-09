@@ -16,12 +16,7 @@
     <?php require_once '../app/Views/admin/_sidebar.php'; adminSidebar('pengaturan'); ?>
 
     <main class="flex-1 flex flex-col h-full overflow-y-auto">
-        <header class="bg-white/80 backdrop-blur-md px-8 py-5 border-b border-slate-200/60 sticky top-0 z-10 flex justify-between items-center">
-            <div>
-                <h2 class="text-2xl font-black text-emerald-800 tracking-tight">Pengaturan Sistem</h2>
-                <p class="text-[13px] text-slate-500 font-bold mt-1 tracking-wide">Konfigurasi pengaturan utama aplikasi PPDB</p>
-            </div>
-        </header>
+        <?php adminTopbar('Pengaturan Sistem', 'Konfigurasi pengaturan utama aplikasi PPDB'); ?>
 
         <div class="p-8 max-w-4xl mx-auto w-full pb-20">
             

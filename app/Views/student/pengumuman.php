@@ -30,30 +30,29 @@ $show_countdown = ($release_ts > time());
 ?>
 
 <main class="flex-1 flex flex-col h-full overflow-y-auto bg-slate-50/50 relative">
-    <header class="bg-white px-8 py-5 border-b border-slate-200/80 sticky top-0 z-30 flex justify-between items-center shadow-sm">
-        <div>
-            <h2 class="text-2xl font-bold text-[#1a5632] tracking-tight">Cetak & Pengumuman</h2>
-            <p class="text-[13px] text-slate-500 font-medium mt-1">Lihat hasil seleksi dan cetak dokumen penting pendaftaran Anda.</p>
+<?php
+ob_start();
+?>
+<div class="bg-[#E8F4EC] rounded-xl px-4 py-2 flex items-center gap-3 mr-2">
+    <i class="fas fa-calendar-alt text-[#419864] text-xl"></i>
+    <div class="min-w-[140px]">
+        <p class="text-[10px] text-emerald-800 font-semibold leading-tight">Jadwal Pengumuman</p>
+        <?php if($show_countdown): ?>
+        <div class="flex items-baseline gap-1 mt-0.5">
+            <span class="text-[13px] font-black text-emerald-900 leading-tight" id="hd-d">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">hr</span>
+            <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-h">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">jm</span>
+            <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-m">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">mn</span>
+            <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-s">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">dt</span>
         </div>
-        <div class="flex items-center gap-4">
-            <div class="bg-[#E8F4EC] rounded-xl px-4 py-2 flex items-center gap-3">
-                <i class="fas fa-calendar-alt text-[#419864] text-xl"></i>
-                <div class="min-w-[140px]">
-                    <p class="text-[10px] text-emerald-800 font-semibold leading-tight">Jadwal Pengumuman</p>
-                    <?php if($show_countdown): ?>
-                    <div class="flex items-baseline gap-1 mt-0.5">
-                        <span class="text-[13px] font-black text-emerald-900 leading-tight" id="hd-d">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">hr</span>
-                        <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-h">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">jm</span>
-                        <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-m">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">mn</span>
-                        <span class="text-[13px] font-black text-emerald-900 leading-tight ml-0.5" id="hd-s">--</span><span class="text-[9px] font-bold text-emerald-700 uppercase">dt</span>
-                    </div>
-                    <?php else: ?>
-                    <p class="text-[13px] font-black text-emerald-900 leading-tight"><?= $release_ts ? date('d F Y', $release_ts) : 'Menunggu Info' ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    </header>
+        <?php else: ?>
+        <p class="text-[13px] font-black text-emerald-900 leading-tight"><?= $release_ts ? date('d F Y', $release_ts) : 'Menunggu Info' ?></p>
+        <?php endif; ?>
+    </div>
+</div>
+<?php
+$extraHtml = ob_get_clean();
+studentTopbar('Cetak & Pengumuman', 'Lihat hasil seleksi dan cetak dokumen penting pendaftaran Anda.', $extraHtml);
+?>
 
     <div class="p-8 w-full flex-1 flex flex-col items-center justify-start relative">
         <div class="w-full max-w-5xl">

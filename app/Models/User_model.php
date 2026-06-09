@@ -32,7 +32,7 @@ class User_model {
     }
 
     public function getAdmins() {
-        $this->db->query('SELECT id, name, email, created_at FROM users WHERE role = "admin" ORDER BY created_at ASC');
+        $this->db->query('SELECT id, name, email, is_active, role, created_at FROM users WHERE role IN ("admin", "super_admin") ORDER BY created_at ASC');
         return $this->db->resultSet();
     }
 
@@ -46,6 +46,25 @@ class User_model {
 
     public function deleteUser($id) {
         $this->db->query('DELETE FROM users WHERE id = :id');
+        $this->db->bind('id', $id);
+        return $this->db->execute();
+    }
+
+    public function toggleAdminStatus($id) {
+        $this->db->query('UPDATE users SET is_active = NOT is_active WHERE id = :id AND role = "admin"');
+        $this->db->bind('id', $id);
+        return $this->db->execute();
+    }
+
+    public function resetAdminPassword($id, $newPassword) {
+        $this->db->query('UPDATE users SET password = :password WHERE id = :id AND role IN ("admin", "super_admin")');
+        $this->db->bind('password', password_hash($newPassword, PASSWORD_DEFAULT));
+        $this->db->bind('id', $id);
+        return $this->db->execute();
+    }
+
+    public function toggleSuperAdmin($id) {
+        $this->db->query('UPDATE users SET role = IF(role = "admin", "super_admin", "admin") WHERE id = :id AND role IN ("admin", "super_admin")');
         $this->db->bind('id', $id);
         return $this->db->execute();
     }

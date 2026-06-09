@@ -15,12 +15,7 @@ body{font-family:'Poppins',sans-serif;background:#f8fafc}
 <?php require_once '../app/Views/student/_sidebar.php'; studentSidebar('upload'); ?>
 
 <main class="flex-1 flex flex-col h-full overflow-y-auto">
-<header class="bg-white px-8 py-5 border-b border-slate-200/80 sticky top-0 z-30 flex justify-between items-center shadow-sm">
-  <div>
-    <h2 class="text-2xl font-bold text-[#1a5632] tracking-tight">Upload Berkas Persyaratan</h2>
-    <p class="text-[13px] text-slate-500 font-medium mt-1">Unggah dokumen dalam format PDF atau JPG/PNG (Maks. 2MB)</p>
-  </div>
-</header>
+<?php studentTopbar('Upload Berkas Persyaratan', 'Unggah dokumen dalam format PDF atau JPG/PNG (Maks. 2MB)'); ?>
 
 <div class="p-8 max-w-5xl mx-auto w-full pb-20">
 

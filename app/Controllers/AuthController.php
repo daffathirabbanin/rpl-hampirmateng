@@ -20,7 +20,7 @@ class AuthController extends Controller {
                 $_SESSION['user_role'] = $user['role'];
                 $_SESSION['user_name'] = $user['name'];
 
-                $redirect = ($user['role'] == 'admin') ? 'admin' : 'student';
+                $redirect = ($user['role'] == 'admin' || $user['role'] == 'super_admin') ? 'admin' : 'student';
                 header('Location: ' . base_url($redirect));
                 exit;
             } else {
@@ -124,9 +124,8 @@ class AuthController extends Controller {
                     $mail->isSMTP();
                     $mail->Host       = 'smtp.gmail.com'; 
                     $mail->SMTPAuth   = true;
-                    // TODO: GANTI APP PASSWORD DI BAWAH INI DENGAN 16 DIGIT SANDI APLIKASI
                     $mail->Username   = 'andikadaffafathirabbani@gmail.com'; 
-                    $mail->Password   = 'APP_PASSWORD_GMAIL_ANDA'; 
+                    $mail->Password   = 'qcauikabcbhzbgrd'; 
                     $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
                     $mail->Port       = 587;
 
@@ -156,6 +155,7 @@ class AuthController extends Controller {
                     exit;
 
                 } catch (Exception $e) {
+                    error_log('PHPMailer Error: ' . $mail->ErrorInfo);
                     header('Location: ' . base_url('auth/forgot_password?error=email_failed'));
                     exit;
                 }

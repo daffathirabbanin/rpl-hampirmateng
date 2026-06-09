@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan & Export | Admin PPDB</title>
+    <title>Laporan | Admin PPDB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -24,105 +24,238 @@
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-full overflow-y-auto">
-        <!-- Header -->
-        <header class="bg-white px-8 py-5 border-b border-slate-200/80 sticky top-0 z-30 flex justify-between items-center shadow-sm">
-            <div>
-                <h2 class="text-2xl font-black text-emerald-800 tracking-tight">Laporan & Export</h2>
-                <p class="text-[13px] text-slate-500 font-bold mt-1 tracking-wide">Export data kelulusan dan absensi siswa</p>
-            </div>
-            <div class="text-right">
-                <p class="text-xs font-bold text-slate-500"><?= date('l, d F Y') ?></p>
-                <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">TA 2026/2027</p>
-            </div>
-        </header>
+        <?php adminTopbar('Laporan', 'Export data kelulusan dan absensi siswa'); ?>
 
-        <div class="p-8 max-w-5xl mx-auto w-full pb-20 space-y-8">
+        <div class="p-8 max-w-[1400px] mx-auto w-full pb-20 space-y-6">
             
-            <!-- Single Export Card -->
-            <div class="w-full max-w-2xl mx-auto bg-white rounded-[24px] border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden animate-fadeUp">
-                <div class="p-8">
-                    <div class="flex items-center gap-5 mb-8">
-                        <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-emerald-100 flex-shrink-0">
-                            <i class="fas fa-file-export"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-black text-slate-800 text-xl mb-1">Export Data PPDB</h3>
-                            <p class="text-sm text-slate-500 font-medium leading-relaxed">Pilih kategori data yang ingin Anda cetak (PDF) atau unduh dalam format Excel dan CSV.</p>
-                        </div>
+            <?php 
+                $total = $data['total_pendaftar'] ?? 0;
+                $pct_diterima = $total > 0 ? round(($data['diterima'] / $total) * 100, 1) : 0;
+                $pct_ditolak = $total > 0 ? round(($data['ditolak'] / $total) * 100, 1) : 0;
+                $pct_perbaikan = $total > 0 ? round(($data['perlu_diperbaiki'] / $total) * 100, 1) : 0;
+            ?>
+
+            <!-- Top Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fadeUp">
+                <!-- Total Pendaftar -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-start space-x-4">
+                    <div class="w-14 h-14 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-2xl flex-shrink-0">
+                        <i class="fas fa-users"></i>
                     </div>
-                    
-                    <div class="mb-6">
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Kategori Data:</label>
-                        <select id="export-filter" onchange="updateExportLinks()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-4 py-3.5 outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-bold transition-all cursor-pointer">
-                            <option value="diterima">Data Diterima (Lulus)</option>
-                            <option value="ditolak">Data Ditolak (Tidak Lulus)</option>
-                            <option value="tidak_hadir">Tidak Hadir Tes</option>
+                    <div>
+                        <p class="text-[13px] text-slate-500 font-bold mb-1">Total Pendaftar</p>
+                        <h3 class="text-3xl font-black text-slate-800 tracking-tight"><?= $total ?> <span class="text-sm font-bold text-slate-400 tracking-normal">Siswa</span></h3>
+                        <p class="text-xs font-bold text-emerald-500 mt-2"><i class="fas fa-arrow-up right"></i> Seluruh pendaftar</p>
+                    </div>
+                </div>
+
+                <!-- Diterima -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-start space-x-4">
+                    <div class="w-14 h-14 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500 text-2xl flex-shrink-0">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-slate-500 font-bold mb-1">Diterima</p>
+                        <h3 class="text-3xl font-black text-slate-800 tracking-tight"><?= $data['diterima'] ?> <span class="text-sm font-bold text-slate-400 tracking-normal">Siswa</span></h3>
+                        <p class="text-xs font-bold text-emerald-600 mt-2"><?= $pct_diterima ?>% dari total pendaftar</p>
+                    </div>
+                </div>
+
+                <!-- Ditolak -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-start space-x-4">
+                    <div class="w-14 h-14 bg-red-50 rounded-xl flex items-center justify-center text-red-500 text-2xl flex-shrink-0">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-slate-500 font-bold mb-1">Ditolak</p>
+                        <h3 class="text-3xl font-black text-slate-800 tracking-tight"><?= $data['ditolak'] ?> <span class="text-sm font-bold text-slate-400 tracking-normal">Siswa</span></h3>
+                        <p class="text-xs font-bold text-red-500 mt-2"><?= $pct_ditolak ?>% dari total pendaftar</p>
+                    </div>
+                </div>
+
+                <!-- Perlu Diperbaiki -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-start space-x-4">
+                    <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 text-2xl flex-shrink-0">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-slate-500 font-bold mb-1">Perlu Diperbaiki</p>
+                        <h3 class="text-3xl font-black text-slate-800 tracking-tight"><?= $data['perlu_diperbaiki'] ?> <span class="text-sm font-bold text-slate-400 tracking-normal">Siswa</span></h3>
+                        <p class="text-xs font-bold text-blue-500 mt-2"><?= $pct_perbaikan ?>% dari total pendaftar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] animate-fadeUp delay-1">
+                <h4 class="font-bold text-slate-800 mb-4 flex items-center"><i class="fas fa-filter text-emerald-600 mr-2"></i> Filter Laporan</h4>
+                <div class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="flex-1 w-full">
+                        <label class="block text-xs font-bold text-slate-500 mb-2">Jenis Laporan</label>
+                        <select disabled class="w-full bg-slate-50 border border-slate-200 text-slate-400 rounded-xl px-4 py-2.5 outline-none font-medium text-sm cursor-not-allowed">
+                            <option>Semua Laporan</option>
                         </select>
                     </div>
-                    
-                    <div class="bg-slate-50 rounded-xl p-4 mb-8 border border-slate-100 flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-600">Total Data Tersedia:</span>
-                        <span id="export-total" class="text-xl font-black text-emerald-600">0 siswa</span>
+                    <div class="flex-1 w-full">
+                        <label class="block text-xs font-bold text-slate-500 mb-2">Gelombang</label>
+                        <select id="filter_gelombang" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 outline-none font-medium text-sm focus:border-emerald-500">
+                            <option value="Semua Gelombang">Semua Gelombang</option>
+                            <option value="1">Gelombang 1</option>
+                            <option value="2">Gelombang 2</option>
+                            <option value="3">Gelombang 3</option>
+                        </select>
                     </div>
-                    
-                    <div class="grid grid-cols-3 gap-4">
-                        <a id="btn-print" href="#" target="_blank" class="flex flex-col items-center justify-center py-4 bg-white text-slate-700 font-bold rounded-xl text-[11px] uppercase tracking-wider hover:bg-slate-50 border-2 border-slate-200 transition-all hover:-translate-y-1">
-                            <i class="fas fa-print text-2xl mb-2 text-slate-400"></i> Print / PDF
-                        </a>
-                        <a id="btn-excel" href="#" class="flex flex-col items-center justify-center py-4 bg-emerald-50 text-emerald-700 font-bold rounded-xl text-[11px] uppercase tracking-wider hover:bg-emerald-100 border-2 border-emerald-100 transition-all hover:-translate-y-1">
-                            <i class="fas fa-file-excel text-2xl mb-2 text-emerald-500"></i> Excel
-                        </a>
-                        <a id="btn-csv" href="#" class="flex flex-col items-center justify-center py-4 bg-sky-50 text-sky-700 font-bold rounded-xl text-[11px] uppercase tracking-wider hover:bg-sky-100 border-2 border-sky-100 transition-all hover:-translate-y-1">
-                            <i class="fas fa-file-csv text-2xl mb-2 text-sky-500"></i> CSV
-                        </a>
+                    <div class="flex-1 w-full">
+                        <label class="block text-xs font-bold text-slate-500 mb-2">Tanggal Mulai</label>
+                        <input type="date" id="filter_start" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 outline-none font-medium text-sm focus:border-emerald-500" value="">
+                    </div>
+                    <div class="flex-1 w-full">
+                        <label class="block text-xs font-bold text-slate-500 mb-2">Tanggal Akhir</label>
+                        <input type="date" id="filter_end" class="w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-4 py-2.5 outline-none font-medium text-sm focus:border-emerald-500" value="">
+                    </div>
+                    <div class="flex space-x-3 w-full md:w-auto">
+                        <button onclick="applyFilter()" class="flex-1 md:flex-none bg-emerald-600 text-white rounded-xl px-6 py-2.5 font-bold text-sm hover:bg-emerald-700 transition-colors shadow-sm"><i class="fas fa-filter mr-1"></i> Terapkan</button>
+                        <button onclick="resetFilter()" class="flex-1 md:flex-none bg-white border border-slate-200 text-slate-600 rounded-xl px-6 py-2.5 font-bold text-sm hover:bg-slate-50 transition-colors"><i class="fas fa-sync-alt mr-1"></i> Reset</button>
                     </div>
                 </div>
             </div>
-            
-            <!-- Panduan Export -->
-            <div class="max-w-2xl mx-auto bg-blue-50/50 border border-blue-100 rounded-[24px] p-6 flex items-start space-x-4 animate-fadeUp delay-1">
-                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 mt-1">
-                    <i class="fas fa-info-circle text-lg"></i>
+
+            <!-- Main Content Area: Left (Table) + Right (Sidebar Export) -->
+            <div class="flex flex-col lg:flex-row gap-6 animate-fadeUp delay-2">
+                
+                <!-- Daftar Laporan Table -->
+                <div class="flex-1 bg-white rounded-2xl border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-lg">Daftar Laporan</h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100">
+                                    <th class="py-3 px-6 text-xs font-black text-slate-500 uppercase tracking-wider">No.</th>
+                                    <th class="py-3 px-6 text-xs font-black text-slate-500 uppercase tracking-wider">Nama Laporan</th>
+                                    <th class="py-3 px-6 text-xs font-black text-slate-500 uppercase tracking-wider">Deskripsi</th>
+                                    <th class="py-3 px-6 text-xs font-black text-slate-500 uppercase tracking-wider">Format</th>
+                                    <th class="py-3 px-6 text-xs font-black text-slate-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50 text-sm">
+                                <?php 
+                                $laporanList = [
+                                    ['nama'=>'Data Pendaftar','desc'=>'Laporan seluruh data pendaftar','type'=>'semua'],
+                                    ['nama'=>'Pendaftar Diterima','desc'=>'Laporan pendaftar yang diterima (Lulus)','type'=>'diterima'],
+                                    ['nama'=>'Pendaftar Ditolak','desc'=>'Laporan pendaftar yang ditolak (Tidak Lulus)','type'=>'ditolak'],
+                                    ['nama'=>'Pendaftar Tidak Hadir','desc'=>'Laporan pendaftar yang tidak hadir tes','type'=>'tidak_hadir']
+                                ];
+                                foreach($laporanList as $idx => $l): 
+                                ?>
+                                <tr class="hover:bg-slate-50/50 transition-colors group">
+                                    <td class="py-4 px-6 text-slate-500 font-bold"><?= $idx+1 ?></td>
+                                    <td class="py-4 px-6 font-bold text-slate-800"><?= $l['nama'] ?></td>
+                                    <td class="py-4 px-6 text-slate-500"><?= $l['desc'] ?></td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-1">
+                                            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-md text-[10px] font-bold border border-emerald-100">Excel</span>
+                                            <span class="px-2.5 py-1 bg-sky-50 text-sky-600 rounded-md text-[10px] font-bold border border-sky-100">CSV</span>
+                                            <span class="px-2.5 py-1 bg-red-50 text-red-600 rounded-md text-[10px] font-bold border border-red-100">PDF</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <!-- Dropdown container for download options -->
+                                        <div class="relative group/btn">
+                                            <button class="px-4 py-2 border border-slate-200 text-emerald-600 font-bold text-xs rounded-xl hover:bg-emerald-50 hover:border-emerald-200 transition-colors flex items-center bg-white shadow-sm">
+                                                <i class="fas fa-download mr-1.5"></i> Unduh
+                                            </button>
+                                            <div class="absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-lg border border-slate-100 opacity-0 invisible group-hover/btn:opacity-100 group-hover/btn:visible transition-all duration-200 z-10 overflow-hidden">
+                                                <a href="<?= base_url('admin/exportLaporan/'.$l['type'].'?format=excel') ?>" class="export-link block px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-emerald-600 border-b border-slate-50" data-base="<?= base_url('admin/exportLaporan/'.$l['type'].'?format=excel') ?>"><i class="fas fa-file-excel w-4"></i> Excel</a>
+                                                <a href="<?= base_url('admin/exportLaporan/'.$l['type'].'?format=csv') ?>" class="export-link block px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-sky-600 border-b border-slate-50" data-base="<?= base_url('admin/exportLaporan/'.$l['type'].'?format=csv') ?>"><i class="fas fa-file-csv w-4"></i> CSV</a>
+                                                <a href="<?= base_url('admin/printLaporan/'.$l['type']) ?>" target="_blank" class="export-link block px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-red-600" data-base="<?= base_url('admin/printLaporan/'.$l['type'].'?format=pdf') ?>"><i class="fas fa-file-pdf w-4"></i> PDF</a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div>
-                    <h4 class="font-bold text-blue-900 mb-2">Panduan Penggunaan File CSV</h4>
-                    <ul class="text-sm text-blue-800 space-y-2 list-disc list-inside">
-                        <li>File yang diunduh berformat <b>.csv</b> (Comma Separated Values).</li>
-                        <li>Anda dapat membuka file ini menggunakan <b>Microsoft Excel</b> atau <b>Google Sheets</b>.</li>
-                        <li>Data yang diexport mencakup: ID, Email, Nama Lengkap, NISN, TTL, Jenis Kelamin, Nomor HP, dan Alamat.</li>
-                    </ul>
+
+                <!-- Right Sidebar (Export Cepat) -->
+                <div class="w-full lg:w-80 flex flex-col space-y-6 shrink-0">
+                    <!-- Export Cepat -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                        <h4 class="font-bold text-slate-800 text-sm mb-4">Export Cepat (Semua Data)</h4>
+                        <div class="space-y-3">
+                            <a href="<?= base_url('admin/exportLaporan/semua?format=excel') ?>" class="export-link flex items-center justify-between p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-colors group" data-base="<?= base_url('admin/exportLaporan/semua?format=excel') ?>">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center"><i class="fas fa-file-excel"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">Export Excel</p>
+                                        <p class="text-[10px] text-slate-500">.xlsx format</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-slate-300 text-xs"></i>
+                            </a>
+                            <a href="<?= base_url('admin/printLaporan/semua') ?>" target="_blank" class="export-link flex items-center justify-between p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-colors group" data-base="<?= base_url('admin/printLaporan/semua?format=pdf') ?>">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center"><i class="fas fa-file-pdf"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800 group-hover:text-red-600 transition-colors">Export PDF</p>
+                                        <p class="text-[10px] text-slate-500">.pdf format (Print)</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-slate-300 text-xs"></i>
+                            </a>
+                            <a href="<?= base_url('admin/exportLaporan/semua?format=csv') ?>" class="export-link flex items-center justify-between p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-colors group" data-base="<?= base_url('admin/exportLaporan/semua?format=csv') ?>">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-500 flex items-center justify-center"><i class="fas fa-file-csv"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800 group-hover:text-sky-600 transition-colors">Export CSV</p>
+                                        <p class="text-[10px] text-slate-500">.csv format</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-slate-300 text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
+
             </div>
 
         </div>
     </main>
 
     <script>
-        const totals = {
-            'diterima': <?= $data['diterima'] ?>,
-            'ditolak': <?= $data['ditolak'] ?>,
-            'tidak_hadir': <?= $data['tidak_hadir'] ?>
-        };
+        function applyFilter() {
+            const gelombang = document.getElementById('filter_gelombang').value;
+            const start = document.getElementById('filter_start').value;
+            const end = document.getElementById('filter_end').value;
 
-        function updateExportLinks() {
-            const filter = document.getElementById('export-filter').value;
-            const totalText = document.getElementById('export-total');
-            const btnPrint = document.getElementById('btn-print');
-            const btnExcel = document.getElementById('btn-excel');
-            const btnCsv = document.getElementById('btn-csv');
+            let queryParams = [];
+            if(gelombang !== 'Semua Gelombang') queryParams.push('gelombang=' + encodeURIComponent(gelombang));
+            if(start) queryParams.push('start_date=' + encodeURIComponent(start));
+            if(end) queryParams.push('end_date=' + encodeURIComponent(end));
+
+            const queryString = queryParams.length > 0 ? '&' + queryParams.join('&') : '';
+
+            document.querySelectorAll('.export-link').forEach(link => {
+                const base = link.getAttribute('data-base');
+                link.href = base + queryString;
+            });
             
-            totalText.textContent = totals[filter] + ' siswa';
-            
-            const baseUrl = '<?= base_url("admin") ?>';
-            btnPrint.href = `${baseUrl}/printLaporan/${filter}`;
-            btnExcel.href = `${baseUrl}/exportLaporan/${filter}?format=excel`;
-            btnCsv.href = `${baseUrl}/exportLaporan/${filter}?format=csv`;
+            // Show alert feedback
+            alert('Filter berhasil diterapkan! Anda dapat mengunduh laporan dengan filter tersebut sekarang.');
         }
-        
-        // Inisialisasi saat load
-        document.addEventListener("DOMContentLoaded", () => {
-            updateExportLinks();
-        });
+
+        function resetFilter() {
+            document.getElementById('filter_gelombang').value = 'Semua Gelombang';
+            document.getElementById('filter_start').value = '';
+            document.getElementById('filter_end').value = '';
+            
+            document.querySelectorAll('.export-link').forEach(link => {
+                link.href = link.getAttribute('data-base');
+            });
+        }
     </script>
 </body>
 </html>

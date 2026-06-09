@@ -33,8 +33,8 @@
         <a href="#informasi" class="nav-link text-sm font-bold text-slate-500 pb-1 transition-colors" data-section="informasi">Informasi</a>
         <a href="#kontak" class="nav-link text-sm font-bold text-slate-500 pb-1 transition-colors" data-section="kontak">Kontak</a>
     </div>
-    <a href="<?= base_url('auth/register') ?>" class="px-6 py-2.5 bg-emerald-600 text-white rounded-full font-bold text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-700 hover:shadow-emerald-300 transition-all active:scale-95 uppercase tracking-wider flex items-center gap-2">
-        Daftar Sekarang <i class="fas fa-arrow-right"></i>
+    <a href="<?= base_url('auth') ?>" class="px-6 py-2.5 bg-emerald-600 text-white rounded-full font-bold text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-700 hover:shadow-emerald-300 transition-all active:scale-95 uppercase tracking-wider flex items-center gap-2">
+        GABUNG SEKARANG <i class="fas fa-arrow-right"></i>
     </a>
 </nav>
 
@@ -87,19 +87,21 @@
     <div class="absolute inset-0 z-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#10b981 1px, transparent 1px); background-size: 40px 40px;"></div>
     
     <div class="max-w-7xl mx-auto px-6 lg:px-16 relative z-10">
+        
+        <!-- Heading (Dipisah agar tidak terpengaruh hover gambar dan bisa rata atas) -->
+        <div class="mb-10 relative inline-block group cursor-default" data-aos="fade-up">
+            <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-snug pr-4">
+                Profil Singkat <span class="text-emerald-600">Kami</span>
+            </h2>
+            <!-- Animated Green Underline -->
+            <div class="absolute -bottom-3 left-0 w-16 h-1.5 bg-emerald-500 rounded-full transition-all duration-500 group-hover:w-24"></div>
+        </div>
+
         <!-- Content Wrapper -->
-        <div class="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center lg:items-end" data-aos="fade-up">
+        <div class="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start" data-aos="fade-up" data-aos-delay="100">
             
-            <!-- Left: Heading & Image -->
-            <div class="lg:w-1/2 w-full flex flex-col">
-                <div class="mb-8 relative inline-block group cursor-default">
-                    <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-snug">
-                        Profil Singkat <span class="text-emerald-600">Kami</span>
-                    </h2>
-                    <!-- Animated Green Underline -->
-                    <div class="absolute -bottom-3 left-0 w-16 h-1.5 bg-emerald-500 rounded-full transition-all duration-500 group-hover:w-full"></div>
-                </div>
-                
+            <!-- Left: Image -->
+            <div class="lg:w-1/2 w-full">
                 <a href="https://www.youtube.com/@MISNURULIKHLASOFFICIAL" target="_blank" class="block overflow-hidden aspect-[4/3] lg:aspect-[16/10] w-full relative group rounded-2xl shadow-sm border border-slate-100">
                     <img src="<?= base_url('img/sekolah.jpg') ?>" alt="Gedung Sekolah" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.outerHTML='<div class=\'w-full h-full bg-emerald-50 flex items-center justify-center\'><i class=\'fas fa-school text-7xl text-emerald-200\'></i></div>'">
                     

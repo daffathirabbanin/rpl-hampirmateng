@@ -38,6 +38,11 @@ class StudentController extends Controller {
         $data['pendaftaran'] = $this->getAdjustedPendaftaran($uid);
         
         $pribadi = $this->model('DataPribadi_model')->getByUserId($uid);
+
+        $db = new Database();
+        $db->query("SELECT * FROM pengumuman ORDER BY created_at DESC LIMIT 5");
+        $data['pengumuman'] = $db->resultSet();
+
         $ayah = $this->model('DataAyah_model')->getByUserId($uid);
         $ibu = $this->model('DataIbu_model')->getByUserId($uid);
         $kontak = $this->model('DataKontak_model')->getByUserId($uid);

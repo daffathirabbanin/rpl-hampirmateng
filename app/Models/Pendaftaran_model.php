@@ -18,7 +18,13 @@ class Pendaftaran_model {
     }
 
     public function submit($uid) {
-        $this->db->query("UPDATE pendaftaran SET status = 'nunggu_verifikasi' WHERE user_id = :uid");
+        // Ambil gelombang aktif
+        $this->db->query("SELECT setting_value FROM settings WHERE setting_key = 'gelombang_aktif'");
+        $gel_row = $this->db->single();
+        $gelombang_aktif = $gel_row ? (int)$gel_row['setting_value'] : 1;
+
+        $this->db->query("UPDATE pendaftaran SET status = 'nunggu_verifikasi', gelombang = :gel WHERE user_id = :uid");
+        $this->db->bind('gel', $gelombang_aktif);
         $this->db->bind('uid', $uid);
         return $this->db->execute();
     }
@@ -44,7 +50,7 @@ class Pendaftaran_model {
     }
 
     public function getJadwalTes($tanggal = null) {
-        $sql = "SELECT p.*, dp.nama_lengkap as nama, dk.no_hp, u.email 
+        $sql = "SELECT p.*, dp.nama_lengkap as nama, dp.jenis_kelamin, dk.no_hp, u.email 
                 FROM pendaftaran p 
                 JOIN users u ON p.user_id = u.id 
                 LEFT JOIN data_pribadi dp ON p.user_id = dp.user_id
@@ -52,7 +58,7 @@ class Pendaftaran_model {
                 WHERE (p.jadwal_tes IS NOT NULL OR p.status = 'dokumen_diterima')";
         
         if ($tanggal) {
-            $sql .= " AND p.jadwal_tes = :tanggal";
+            $sql .= " AND DATE(p.jadwal_tes) = :tanggal";
         }
         
         $sql .= " ORDER BY p.jadwal_tes IS NULL DESC, p.jadwal_tes ASC, p.created_at ASC";

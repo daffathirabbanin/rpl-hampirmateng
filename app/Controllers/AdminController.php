@@ -1,7 +1,7 @@
 <?php
 class AdminController extends Controller {
     public function __construct() {
-        if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
+        if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'], ['admin', 'super_admin'])) {
             header('Location: ' . base_url('auth'));
             exit;
         }
@@ -26,6 +26,9 @@ class AdminController extends Controller {
         $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'ditolak'");
         $data['ditolak'] = $db->single()['total'];
 
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'perlu_revisi'");
+        $data['perlu_revisi'] = $db->single()['total'];
+
         $db->query("SELECT p.*, dp.nama_lengkap as nama, dk.no_hp, u.email 
                     FROM pendaftaran p 
                     JOIN users u ON p.user_id = u.id 
@@ -35,19 +38,97 @@ class AdminController extends Controller {
                     ORDER BY p.created_at DESC LIMIT 5");
         $data['latest'] = $db->resultSet();
 
+        // Chart Data: Pendaftaran 7 hari terakhir
+        $db->query("SELECT DATE(created_at) as tanggal, COUNT(*) as jumlah 
+                    FROM pendaftaran 
+                    WHERE status != 'belum_mendaftar' 
+                    AND created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) 
+                    GROUP BY DATE(created_at) 
+                    ORDER BY tanggal ASC");
+        $data['chart_harian'] = $db->resultSet();
+
+        // Notif Data: pendaftar baru (nunggu_verifikasi)
+        $db->query("SELECT p.id, dp.nama_lengkap as nama, p.created_at 
+                    FROM pendaftaran p 
+                    LEFT JOIN data_pribadi dp ON p.user_id = dp.user_id
+                    WHERE p.status = 'nunggu_verifikasi'
+                    ORDER BY p.created_at DESC LIMIT 5");
+        $data['notif_baru'] = $db->resultSet();
+
+        // Data Pengumuman Terbaru
+        $db->query("SELECT * FROM pengumuman ORDER BY created_at DESC LIMIT 5");
+        $data['pengumuman'] = $db->resultSet();
+
         $this->view('admin/dashboard', $data);
+    }
+
+    public function buatPengumuman() {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $judul = $_POST['judul'] ?? '';
+            $isi = $_POST['isi'] ?? '';
+            $type = $_POST['type'] ?? 'info';
+
+            if (!empty($judul) && !empty($isi)) {
+                $db = new Database();
+                $db->query("INSERT INTO pengumuman (judul, isi, type) VALUES (:judul, :isi, :type)");
+                $db->bind(':judul', $judul);
+                $db->bind(':isi', $isi);
+                $db->bind(':type', $type);
+                $db->execute();
+                
+                $_SESSION['flash_msg'] = 'Pengumuman berhasil ditambahkan.';
+                $_SESSION['flash_type'] = 'success';
+            }
+        }
+        header('Location: ' . base_url('admin'));
+        exit;
+    }
+
+    public function hapusPengumuman($id) {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $db = new Database();
+            $db->query("DELETE FROM pengumuman WHERE id = :id");
+            $db->bind('id', $id);
+            if ($db->execute()) {
+                $_SESSION['flash_msg'] = 'Pengumuman berhasil dihapus.';
+            } else {
+                $_SESSION['flash_msg'] = 'Gagal menghapus pengumuman.';
+            }
+        }
+        header('Location: ' . base_url('admin/dashboard'));
+        exit;
     }
 
     public function pendaftar() {
         $db = new Database();
-        $db->query("SELECT p.*, dp.nama_lengkap as nama, dk.no_hp, u.email 
+        
+        // Dapatkan statistik global
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status != 'belum_mendaftar'");
+        $data['total'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'nunggu_verifikasi'");
+        $data['menunggu'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status IN ('diterima', 'dokumen_diterima')");
+        $data['diterima'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'ditolak'");
+        $data['ditolak'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'perlu_revisi'");
+        $data['perlu_revisi'] = $db->single()['total'];
+        
+        // Ambil semua data pendaftar tanpa filter backend
+        $query = "SELECT p.*, dp.nama_lengkap as nama, dp.jenis_kelamin, dk.no_hp, u.email 
                     FROM pendaftaran p 
                     JOIN users u ON p.user_id = u.id 
                     LEFT JOIN data_pribadi dp ON p.user_id = dp.user_id
                     LEFT JOIN data_kontak dk ON p.user_id = dk.user_id
                     WHERE p.status != 'belum_mendaftar'
-                    ORDER BY p.created_at DESC");
+                    ORDER BY p.created_at DESC";
+        $db->query($query);
         $data['pendaftar'] = $db->resultSet();
+        
         $this->view('admin/data_pendaftar', $data);
     }
 
@@ -134,7 +215,17 @@ class AdminController extends Controller {
 
     public function akunSiswa() {
         $db = new Database();
-        $db->query("SELECT u.id as user_id, u.name, u.email, u.created_at, p.status 
+        
+        // Hitung statistik
+        $db->query("SELECT COUNT(*) as total FROM users WHERE role = 'user'");
+        $data['total'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM users u LEFT JOIN pendaftaran p ON u.id = p.user_id WHERE u.role = 'user' AND (p.status IS NULL OR p.status = 'belum_mendaftar')");
+        $data['draft'] = $db->single()['total'];
+        
+        $data['aktif'] = $data['total'] - $data['draft'];
+
+        $db->query("SELECT u.id as user_id, u.name, u.email, u.created_at, p.status, p.updated_at 
                     FROM users u 
                     LEFT JOIN pendaftaran p ON u.id = p.user_id 
                     WHERE u.role = 'user' 
@@ -298,6 +389,10 @@ class AdminController extends Controller {
     }
 
     public function add_admin() {
+        if ($_SESSION['user_role'] !== 'super_admin') {
+            header('Location: ' . base_url('admin/admins?error=unauthorized'));
+            exit;
+        }
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $userModel = $this->model('User_model');
 
@@ -318,6 +413,10 @@ class AdminController extends Controller {
     }
 
     public function delete_admin($id) {
+        if ($_SESSION['user_role'] !== 'super_admin') {
+            header('Location: ' . base_url('admin/admins?error=unauthorized'));
+            exit;
+        }
         // Prevent self-deletion
         if ($id == $_SESSION['user_id']) {
             header('Location: ' . base_url('admin/admins?error=self'));
@@ -328,8 +427,68 @@ class AdminController extends Controller {
         exit;
     }
 
+    public function toggle_admin($id) {
+        if ($_SESSION['user_role'] !== 'super_admin') {
+            header('Location: ' . base_url('admin/admins?error=unauthorized'));
+            exit;
+        }
+        if ($id == $_SESSION['user_id']) {
+            header('Location: ' . base_url('admin/admins?error=self'));
+            exit;
+        }
+        $this->model('User_model')->toggleAdminStatus($id);
+        header('Location: ' . base_url('admin/admins?success=updated'));
+        exit;
+    }
+
+    public function reset_admin() {
+        if ($_SESSION['user_role'] !== 'super_admin') {
+            header('Location: ' . base_url('admin/admins?error=unauthorized'));
+            exit;
+        }
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $id = $_POST['admin_id'];
+            $newPassword = $_POST['new_password'];
+            if (!empty($newPassword)) {
+                $this->model('User_model')->resetAdminPassword($id, $newPassword);
+                header('Location: ' . base_url('admin/admins?success=password_reset'));
+            } else {
+                header('Location: ' . base_url('admin/admins?error=empty_password'));
+            }
+            exit;
+        }
+    }
+
+    public function toggle_role($id) {
+        if ($_SESSION['user_role'] !== 'super_admin') {
+            header('Location: ' . base_url('admin/admins?error=unauthorized'));
+            exit;
+        }
+        if ($id == $_SESSION['user_id']) {
+            header('Location: ' . base_url('admin/admins?error=self'));
+            exit;
+        }
+        $this->model('User_model')->toggleSuperAdmin($id);
+        header('Location: ' . base_url('admin/admins?success=role_updated'));
+        exit;
+    }
+
     public function jadwalTes() {
         $tanggal = isset($_GET['tanggal']) ? $_GET['tanggal'] : null;
+        $db = new Database();
+        
+        // Stats
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE jadwal_tes IS NOT NULL");
+        $data['total_jadwal'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE jadwal_tes IS NOT NULL OR status = 'dokumen_diterima'");
+        $data['total_peserta'] = $db->single()['total'];
+
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE (jadwal_tes IS NOT NULL OR status = 'dokumen_diterima') AND absensi_tes = 'hadir'");
+        $data['sudah_tes'] = $db->single()['total'];
+
+        $data['belum_tes'] = $data['total_peserta'] - $data['sudah_tes'];
+
         $data['jadwal'] = $this->model('Pendaftaran_model')->getJadwalTes($tanggal);
         $data['filter_tanggal'] = $tanggal;
         $this->view('admin/jadwal_tes', $data);
@@ -366,14 +525,17 @@ class AdminController extends Controller {
     public function laporan() {
         $db = new Database();
         
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status != 'belum_mendaftar'");
+        $data['total_pendaftar'] = $db->single()['total'];
+
         $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'diterima'");
         $data['diterima'] = $db->single()['total'];
 
         $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'ditolak'");
         $data['ditolak'] = $db->single()['total'];
 
-        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE absensi_tes = 'tidak_hadir'");
-        $data['tidak_hadir'] = $db->single()['total'];
+        $db->query("SELECT COUNT(*) as total FROM pendaftaran WHERE status = 'perlu_revisi'");
+        $data['perlu_diperbaiki'] = $db->single()['total'];
 
         $this->view('admin/laporan', $data);
     }
@@ -381,8 +543,8 @@ class AdminController extends Controller {
     public function exportLaporan($type) {
         $db = new Database();
         
-        $where = "";
-        $filename_prefix = "";
+        $where = "1=1";
+        $filename_prefix = "Laporan_Siswa";
         
         if ($type === 'diterima') {
             $where = "p.status = 'diterima'";
@@ -393,9 +555,28 @@ class AdminController extends Controller {
         } elseif ($type === 'tidak_hadir') {
             $where = "p.absensi_tes = 'tidak_hadir'";
             $filename_prefix = "Laporan_Siswa_Tidak_Hadir_Tes";
+        } elseif ($type === 'semua') {
+            $where = "p.status != 'belum_mendaftar'";
+            $filename_prefix = "Laporan_Semua_Pendaftar";
         } else {
             header('Location: ' . base_url('admin/laporan?error=1'));
             exit;
+        }
+
+        // Apply additional filters
+        $gelombang = isset($_GET['gelombang']) && $_GET['gelombang'] !== 'Semua Gelombang' ? (int)$_GET['gelombang'] : null;
+        $start_date = isset($_GET['start_date']) && !empty($_GET['start_date']) ? $_GET['start_date'] : null;
+        $end_date = isset($_GET['end_date']) && !empty($_GET['end_date']) ? $_GET['end_date'] : null;
+
+        if ($gelombang) {
+            $where .= " AND p.gelombang = " . $gelombang;
+        }
+        if ($start_date && $end_date) {
+            $where .= " AND DATE(p.created_at) BETWEEN '" . $db->escape($start_date) . "' AND '" . $db->escape($end_date) . "'";
+        } elseif ($start_date) {
+            $where .= " AND DATE(p.created_at) >= '" . $db->escape($start_date) . "'";
+        } elseif ($end_date) {
+            $where .= " AND DATE(p.created_at) <= '" . $db->escape($end_date) . "'";
         }
 
         $db->query("SELECT p.id as pendaftaran_id, u.email, dp.nama_lengkap, dp.nisn, dp.tempat_lahir, dp.tanggal_lahir, dp.jenis_kelamin, dk.no_hp, dp.alamat_jalan as alamat 
@@ -421,11 +602,11 @@ class AdminController extends Controller {
                 echo '<td>' . htmlspecialchars($row['pendaftaran_id']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['email']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['nama_lengkap']) . '</td>';
-                echo '<td>\'' . htmlspecialchars($row['nisn']) . '</td>'; // prepend quote to prevent scientific notation in excel
+                echo '<td>\'' . htmlspecialchars($row['nisn']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['tempat_lahir']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['tanggal_lahir']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['jenis_kelamin']) . '</td>';
-                echo '<td>\'' . htmlspecialchars($row['no_hp']) . '</td>'; // prepend quote
+                echo '<td>\'' . htmlspecialchars($row['no_hp']) . '</td>';
                 echo '<td>' . htmlspecialchars($row['alamat']) . '</td>';
                 echo '</tr>';
             }
@@ -461,8 +642,8 @@ class AdminController extends Controller {
     public function printLaporan($type) {
         $db = new Database();
         
-        $where = "";
-        $title = "";
+        $where = "1=1";
+        $title = "LAPORAN SISWA";
         
         if ($type === 'diterima') {
             $where = "p.status = 'diterima'";
@@ -473,8 +654,27 @@ class AdminController extends Controller {
         } elseif ($type === 'tidak_hadir') {
             $where = "p.absensi_tes = 'tidak_hadir'";
             $title = "LAPORAN SISWA TIDAK HADIR TES";
+        } elseif ($type === 'semua') {
+            $where = "p.status != 'belum_mendaftar'";
+            $title = "LAPORAN SELURUH DATA PENDAFTAR";
         } else {
             die('Invalid type');
+        }
+
+        // Apply additional filters
+        $gelombang = isset($_GET['gelombang']) && $_GET['gelombang'] !== 'Semua Gelombang' ? (int)$_GET['gelombang'] : null;
+        $start_date = isset($_GET['start_date']) && !empty($_GET['start_date']) ? $_GET['start_date'] : null;
+        $end_date = isset($_GET['end_date']) && !empty($_GET['end_date']) ? $_GET['end_date'] : null;
+
+        if ($gelombang) {
+            $where .= " AND p.gelombang = " . $gelombang;
+        }
+        if ($start_date && $end_date) {
+            $where .= " AND DATE(p.created_at) BETWEEN '" . $db->escape($start_date) . "' AND '" . $db->escape($end_date) . "'";
+        } elseif ($start_date) {
+            $where .= " AND DATE(p.created_at) >= '" . $db->escape($start_date) . "'";
+        } elseif ($end_date) {
+            $where .= " AND DATE(p.created_at) <= '" . $db->escape($end_date) . "'";
         }
 
         $db->query("SELECT p.id as pendaftaran_id, u.email, dp.nama_lengkap, dp.nisn, dp.tempat_lahir, dp.tanggal_lahir, dp.jenis_kelamin, dk.no_hp, dp.alamat_jalan as alamat 

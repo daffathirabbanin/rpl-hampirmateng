@@ -16,13 +16,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#FAFAFA}
     <?php require_once '../app/Views/admin/_sidebar.php'; adminSidebar('pendaftar'); ?>
 
     <main class="flex-1 flex flex-col h-full overflow-y-auto">
-        <header class="bg-white/80 backdrop-blur-md px-8 py-5 border-b border-slate-200/60 flex justify-between items-center sticky top-0 z-30">
-            <div>
-                <h2 class="text-2xl font-black text-emerald-800 tracking-tight">Detail & Verifikasi</h2>
-                <p class="text-[13px] text-slate-500 font-bold mt-1 tracking-wide">Periksa dokumen kelengkapan calon siswa</p>
-            </div>
-            <a href="<?= base_url('admin/pendaftar') ?>" class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors shadow-sm"><i class="fas fa-arrow-left text-sm text-slate-500"></i></a>
-        </header>
+        <?php adminTopbar('Detail & Verifikasi', 'Periksa dokumen kelengkapan calon siswa', true); ?>
 
         <div class="p-8 max-w-6xl mx-auto w-full pb-20">
             <?php if(isset($_GET['success'])): ?>

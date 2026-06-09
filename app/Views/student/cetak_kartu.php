@@ -108,16 +108,10 @@
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-full relative overflow-y-auto">
 
-        <!-- Top Bar (no-print) -->
-        <header class="no-print bg-white px-8 py-4 border-b border-slate-200 flex justify-between items-center sticky top-0 z-10 shadow-sm">
-            <div>
-                <h2 class="text-lg font-black text-slate-800 tracking-tight">CETAK FORMULIR PENDAFTARAN</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Dokumen resmi PPDB — harap dicetak pada kertas putih ukuran A4</p>
-            </div>
-            <button onclick="window.print()" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-sm uppercase tracking-widest transition-colors shadow-md flex items-center gap-2">
-                <i class="fas fa-print"></i> Cetak Sekarang
-            </button>
-        </header>
+        <?php
+        $extraHtml = '<button onclick="window.print()" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-sm uppercase tracking-widest transition-colors shadow-md flex items-center gap-2 mr-4"><i class="fas fa-print"></i> Cetak Sekarang</button>';
+        studentTopbar('CETAK FORMULIR PENDAFTARAN', 'Dokumen resmi PPDB — harap dicetak pada kertas putih ukuran A4', $extraHtml);
+        ?>
 
         <div class="p-8 flex flex-col items-center bg-slate-300/50 print:bg-white print:p-0 pb-20">
 

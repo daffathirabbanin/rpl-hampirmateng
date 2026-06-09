@@ -19,16 +19,10 @@ input:focus,select:focus,textarea:focus{border-color:#10b981!important;box-shado
 <?php require_once '../app/Views/student/_sidebar.php'; studentSidebar('form'); ?>
 
 <main class="flex-1 flex flex-col h-full overflow-y-auto">
-<!-- Header -->
-<header class="bg-white px-8 py-5 border-b border-slate-200/80 sticky top-0 z-30 flex justify-between items-center shadow-sm">
-  <div>
-    <h2 class="text-2xl font-bold text-[#1a5632] tracking-tight">Formulir Pendaftaran</h2>
-    <p class="text-[13px] text-slate-500 font-medium mt-1">Lengkapi data pada setiap tahap pendaftaran Anda.</p>
-  </div>
-  <div id="save-status" class="hidden items-center text-sm font-bold text-emerald-600 bg-emerald-50 px-4 py-2 rounded-lg border border-emerald-200 shadow-sm save-flash">
-    <i class="fas fa-check-circle mr-2"></i>Data Tersimpan!
-  </div>
-</header>
+<?php 
+$saveStatusHtml = '<div id="save-status" class="hidden items-center text-sm font-bold text-emerald-600 bg-emerald-50 px-4 py-2 rounded-lg border border-emerald-200 shadow-sm save-flash mr-4"><i class="fas fa-check-circle mr-2"></i>Data Tersimpan!</div>';
+studentTopbar('Formulir Pendaftaran', 'Lengkapi data pada setiap tahap pendaftaran Anda.', $saveStatusHtml); 
+?>
 
 <div class="p-6 max-w-4xl mx-auto w-full pb-20">
 

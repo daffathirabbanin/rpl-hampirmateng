@@ -25,93 +25,7 @@ body{font-family:'Poppins',sans-serif;background:#f8fafc}
 <?php require_once '../app/Views/student/_sidebar.php'; studentSidebar('dashboard'); ?>
 
 <main class="flex-1 flex flex-col h-full overflow-y-auto">
-<!-- Header -->
-<header class="bg-white px-8 py-5 border-b border-slate-200/80 sticky top-0 z-30 flex justify-between items-center shadow-sm">
-  <div>
-    <h2 class="text-2xl font-bold text-[#1a5632] tracking-tight">Dashboard</h2>
-    <p class="text-[13px] text-slate-500 font-medium mt-1">Ringkasan Data Pendaftaran</p>
-  </div>
-  <div class="flex items-center space-x-6">
-    <!-- Bell Notification Button -->
-    <?php
-    $reg_status  = $_SESSION['reg_status']  ?? 'belum_mendaftar';
-    $reg_catatan = $_SESSION['reg_catatan'] ?? '';
-    $revisi_json_session = $_SESSION['revisi_json'] ?? '';
-    $notifs = [];
-    if ($reg_status === 'diterima') {
-        $notifs[] = ['type'=>'success','icon'=>'fa-check-circle','color'=>'text-emerald-500','msg'=>'Selamat! Anda DITERIMA.','link'=>'student/pengumuman'];
-    } elseif ($reg_status === 'ditolak') {
-        $notifs[] = ['type'=>'error','icon'=>'fa-times-circle','color'=>'text-red-500','msg'=>'Maaf, pendaftaran Anda tidak diterima.','link'=>'student/pengumuman'];
-    } elseif ($reg_status === 'dokumen_diterima') {
-        $notifs[] = ['type'=>'success','icon'=>'fa-clipboard-check','color'=>'text-blue-500','msg'=>'PANGGILAN TES BACA TULIS: Berkas diverifikasi. Cek jadwal dan unduh Formulir Peserta.','link'=>'student/pengumuman'];
-    } elseif ($reg_status === 'nunggu_pengumuman') {
-        $notifs[] = ['type'=>'info','icon'=>'fa-check-double','color'=>'text-blue-500','msg'=>'Formulir & dokumen divalidasi. Menunggu pengumuman kelulusan resmi.','link'=>'student/pengumuman'];
-    } elseif ($reg_status === 'diproses') {
-        $notifs[] = ['type'=>'success','icon'=>'fa-paper-plane','color'=>'text-emerald-500','msg'=>'Formulir dan dokumen pendaftaran berhasil dikirim. Menunggu verifikasi admin.','link'=>'#'];
-    } elseif ($reg_status === 'perlu_revisi') {
-        $notifs[] = ['type'=>'error','icon'=>'fa-exclamation-triangle','color'=>'text-red-500','msg'=>'Data/berkas Anda perlu direvisi! Segera perbaiki.','link'=>'student'];
-    }
-    if (!empty($reg_catatan) && $reg_status === 'nunggu_verifikasi') {
-        $notifs[] = ['type'=>'warning','icon'=>'fa-exclamation-circle','color'=>'text-amber-500','msg'=>'Admin memberi catatan: Periksa dokumen Anda!','link'=>'student/form'];
-    }
-    $notif_count = count($notifs);
-    ?>
-    <div class="relative" id="notif-wrapper">
-      <button onclick="toggleNotif()" id="notif-btn" class="relative w-10 h-10 bg-slate-100 hover:bg-slate-200/80 rounded-xl flex items-center justify-center transition-all duration-200 group border border-slate-200/50">
-          <i id="notif-icon" class="far fa-bell text-slate-500 group-hover:text-slate-700 text-lg <?= $notif_count > 0 ? 'animate-bounce text-emerald-600' : '' ?>"></i>
-          <?php if($notif_count > 0): ?>
-          <span id="notif-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md animate-pulse">
-              <?= $notif_count ?>
-          </span>
-          <?php endif; ?>
-      </button>
-      
-      <!-- Notification Dropdown Panel -->
-      <div id="notif-panel" class="hidden absolute right-0 top-13 w-80 bg-white border border-slate-200/80 rounded-2xl shadow-2xl z-[200] overflow-hidden animate-fadeUp">
-          <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                  <i class="fas fa-bell text-emerald-600 text-sm"></i>
-                  <p class="text-xs font-black text-slate-700 uppercase tracking-wider">Notifikasi</p>
-              </div>
-              <?php if($notif_count > 0): ?>
-              <span class="text-[10px] font-black bg-red-100 text-red-600 px-2.5 py-0.5 rounded-full"><?= $notif_count ?> Baru</span>
-              <?php endif; ?>
-          </div>
-          <div class="max-h-80 overflow-y-auto">
-          <?php if(empty($notifs)): ?>
-              <div class="p-8 text-center">
-                  <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-100">
-                      <i class="fas fa-bell-slash text-slate-300 text-lg"></i>
-                  </div>
-                  <p class="text-xs text-slate-400 font-bold">Tidak ada notifikasi baru</p>
-              </div>
-          <?php else: foreach($notifs as $n): ?>
-              <a href="<?= base_url($n['link']) ?>" class="flex items-start space-x-3.5 px-5 py-4 border-b border-slate-100 hover:bg-slate-50 transition-colors group">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5
-                      <?= $n['type']==='success' ? 'bg-emerald-50 text-emerald-500' : ($n['type']==='error' ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500') ?>">
-                      <i class="fas <?= $n['icon'] ?> text-base"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                      <p class="text-xs font-bold text-slate-700 leading-snug group-hover:text-slate-900 transition-colors"><?= $n['msg'] ?></p>
-                      <p class="text-[10px] text-emerald-600 mt-1 flex items-center font-bold uppercase tracking-wider"><i class="fas fa-arrow-right mr-1.5 text-[8px]"></i> Lihat Detail</p>
-                  </div>
-              </a>
-          <?php endforeach; endif; ?>
-          </div>
-          <?php if($reg_status !== 'belum_mendaftar'): ?>
-          <div class="px-5 py-3.5 bg-slate-50/50 border-t border-slate-100 text-center">
-              <a href="<?= base_url('student/pengumuman') ?>" class="inline-flex items-center space-x-2 text-[10px] font-black text-emerald-600 hover:text-emerald-700 uppercase tracking-wider transition-colors">
-                  <i class="fas fa-envelope-open-text text-xs"></i>
-                  <span>Lihat Halaman Pengumuman</span>
-              </a>
-          </div>
-          <?php endif; ?>
-      </div>
-    </div>
-
-    <!-- Date Info Removed -->
-  </div>
-</header>
+<?php studentTopbar('Dashboard', 'Halaman Utama Calon Siswa'); ?>
 
 <div class="p-8 max-w-6xl mx-auto w-full pb-20">
 
@@ -497,7 +411,7 @@ $c = $configs[$status] ?? $configs['belum_mendaftar'];
       <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
               <i class="fas fa-bullhorn text-[#FFB82E] bg-yellow-50 p-2 rounded-lg"></i>
-              <h4 class="font-bold text-slate-800 text-[15px]">Pesan Panitia</h4>
+              <h4 class="font-bold text-slate-800 text-[15px]">Pesan dari Admin</h4>
           </div>
       </div>
       <div class="space-y-4">
@@ -573,6 +487,25 @@ $c = $configs[$status] ?? $configs['belum_mendaftar'];
                   </p>
               </div>
           </div>
+          <?php endif; ?>
+
+          <!-- Pengumuman dari Admin -->
+          <?php if(!empty($data['pengumuman'])): ?>
+              <div class="space-y-3 mt-4">
+                  <?php foreach($data['pengumuman'] as $p): 
+                      $bg = $p['type'] == 'warning' ? 'bg-amber-50 border-amber-200' : ($p['type'] == 'success' ? 'bg-emerald-50 border-emerald-200' : 'bg-blue-50 border-blue-200');
+                      $icon_color = $p['type'] == 'warning' ? 'text-amber-500' : ($p['type'] == 'success' ? 'text-emerald-500' : 'text-blue-500');
+                  ?>
+                  <div class="<?= $bg ?> rounded-xl p-4 border flex items-start space-x-3 shadow-sm">
+                      <i class="fas fa-info-circle <?= $icon_color ?> text-lg mt-0.5 flex-shrink-0"></i>
+                      <div>
+                          <p class="text-sm font-bold text-slate-800 mb-1"><?= htmlspecialchars($p['judul']) ?></p>
+                          <p class="text-[11px] text-slate-600 leading-relaxed mb-2"><?= nl2br(htmlspecialchars($p['isi'])) ?></p>
+                          <p class="text-[9px] font-medium text-slate-400"><i class="far fa-clock mr-1"></i><?= date('d M Y, H:i', strtotime($p['created_at'])) ?></p>
+                      </div>
+                  </div>
+                  <?php endforeach; ?>
+              </div>
           <?php endif; ?>
           
           <a href="https://wa.me/6282225600522?text=Assalamualaikum%20saya%20mengalami%20kendala%20bisa%20bantu%20saya" target="_blank" class="block bg-blue-50 hover:bg-blue-100 rounded-xl p-4 border border-blue-200 flex items-start space-x-3 mt-4 transition-colors cursor-pointer group shadow-sm">
